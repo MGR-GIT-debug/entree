@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-title" content="La Voûte">
+<meta name="theme-color" content="#14161a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>La Voûte</title>
+<!-- Version: 1 (2026-12-18 17:05). Entry page: the vault when the PC answers, its mirror otherwise. -->
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: #14161a; color: #e8e6e1; font: 17px/1.45 -apple-system, "Segoe UI", sans-serif;
+         display: flex; align-items: center; justify-content: center; text-align: center; }
+  main { padding: 24px; max-width: 420px; }
+  img { width: 84px; height: 84px; border-radius: 20px; }
+  h1 { font-size: 22px; margin: 16px 0 6px; }
+  p { margin: 6px 0 18px; color: #b9b5ac; }
+  a.btn { display: block; margin: 10px 0; padding: 14px 16px; border-radius: 12px; text-decoration: none;
+          background: #2a2e36; color: #e8e6e1; font-weight: 600; }
+  a.main { background: #c9a227; color: #14161a; }
+  #down { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-180.png" alt="">
+  <h1>La Voûte</h1>
+  <p id="msg">Vérification du PC…</p>
+  <div id="down">
+    <a class="btn main" id="mirror" href="#">Ouvrir le miroir dans OneDrive</a>
+    <a class="btn" id="retry" href="#">Réessayer La Voûte</a>
+    <a class="btn" id="force" href="#">Ouvrir La Voûte quand même</a>
+  </div>
+</main>
+<script>
+(function () {
+  var VAULT = "https://dorotheepc.tailfea5d2.ts.net";
+  var PROBE = VAULT + "/static/icon-180.png";        // public file of the vault: loads only when the PC answers
+  var MIRROR = "https://onedrive.live.com/?cid=5bc9fbc8b4ab7a53&id=5BC9FBC8B4AB7A53!s7cb9d09f1931417686b8c688909754a9";
+  var WAIT = 6000;                                    // ms before the PC is taken as down
+  var msg = document.getElementById("msg"), down = document.getElementById("down");
+  var stay = /[?&]rester\b/.test(location.search);    // ?rester : show the choices, redirect nowhere
+  document.getElementById("mirror").href = MIRROR;
+  document.getElementById("force").href = VAULT;
+  document.getElementById("retry").onclick = function (e) { e.preventDefault(); check(); };
+
+  function showDown(text) {
+    msg.textContent = text;
+    down.style.display = "block";
+  }
+
+  function check() {
+    var done = false, img = new Image();
+    down.style.display = "none";
+    msg.textContent = "Vérification du PC…";
+    function finish(up) {
+      if (done) return;
+      done = true;
+      if (stay) { showDown(up ? "Le PC répond." : "Le PC ne répond pas."); return; }
+      if (up) { msg.textContent = "Ouverture de La Voûte…"; location.replace(VAULT); return; }
+      showDown("Le PC ne répond pas. Ouverture du miroir…");
+      setTimeout(function () { location.href = MIRROR; }, 1500);
+    }
+    img.onload = function () { finish(true); };
+    img.onerror = function () { finish(false); };
+    setTimeout(function () { finish(false); }, WAIT);
+    img.src = PROBE + "?t=" + Date.now();
+  }
+  check();
+})();
+</script>
+</body>
+</html>
